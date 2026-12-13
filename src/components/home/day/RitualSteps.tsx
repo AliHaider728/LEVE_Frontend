@@ -8,8 +8,10 @@ import {
 } from "motion/react";
 import { useStoreData } from "@/store/catalog";
 import { formatPKR } from "@/config/store";
+import { getPriceDisplay } from "@/lib/pricing";
 import { useCart } from "@/store/cart";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Link } from "@/lib/router-compat";
 import { Star, CheckCircle2, ShieldCheck, Truck, ArrowRight, Sparkles } from "lucide-react";
 
@@ -43,12 +45,19 @@ function Stage({ i }: { i: number }) {
   const detail = stepDetails[order[i]!];
   if (!p) return null;
 
-  const productReviews = reviews?.filter(
-    (r) =>
-      r.product &&
-      (r.product.toLowerCase().includes(p.name.toLowerCase()) ||
-        p.name.toLowerCase().includes(r.product.toLowerCase()))
-  ) || [];
+  const priceInfo = getPriceDisplay(p);
+
+  // Match reviews to the product by its stable id (reviews are fetched per
+  // product id). Fall back to fuzzy name matching only when a review carries no
+  // productId — e.g. legacy data — so renamed products (e.g. "LEVA Cream" →
+  // "LEVA Brightening Cream") still show their reviews.
+  const productReviews = (reviews ?? []).filter((r) =>
+    r.productId
+      ? r.productId === p.id
+      : r.product &&
+        (r.product.toLowerCase().includes(p.name.toLowerCase()) ||
+          p.name.toLowerCase().includes(r.product.toLowerCase()))
+  );
   const displayCount = p.reviewCount > 0 ? p.reviewCount : productReviews.length;
   const displayRating = p.rating > 0 ? Number(p.rating).toFixed(1) : null;
 
@@ -162,6 +171,24 @@ function Stage({ i }: { i: number }) {
                 <p className="mt-1.5 text-[11px] font-medium text-muted-foreground">
                   — {activeReview.name}{activeReview.city ? `, ${activeReview.city}` : ""}
                 </p>
+              </div>
+            )}
+
+            {priceInfo.hasDiscount && (
+              <div className="mt-4 flex flex-wrap items-baseline gap-2.5">
+                <strong className="text-xl font-semibold text-foreground sm:text-2xl">
+                  {priceInfo.formattedPrice}
+                </strong>
+                {priceInfo.formattedCompareAtPrice && (
+                  <span className="text-sm text-muted-foreground line-through sm:text-base">
+                    {priceInfo.formattedCompareAtPrice}
+                  </span>
+                )}
+                {priceInfo.saveBadgeText && (
+                  <Badge variant="saving" className="text-[10px] sm:text-xs">
+                    {priceInfo.saveBadgeText}
+                  </Badge>
+                )}
               </div>
             )}
 

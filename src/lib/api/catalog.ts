@@ -5,9 +5,10 @@ import { storeConfig } from "@/config/store";
 import { apiRequest, ApiError } from "./client";
 
 import { validateRoutineSettings, type RoutineDiscountSettings } from "@/lib/routine-discount";
+import { coerceSaleWidget, DEFAULT_SALE_WIDGET, type SaleWidgetConfig } from "@/config/sale";
 type Row = Record<string, unknown>;
 export type StoreSettings = Omit<typeof storeConfig, "shippingFlatRate" | "freeShippingThreshold" | "phone" | "email" | "whatsappNumber"> & {
-  shippingFlatRate: number; freeShippingThreshold: number; phone: string; email: string; whatsappNumber: string; routineDiscount?: RoutineDiscountSettings;
+  shippingFlatRate: number; freeShippingThreshold: number; phone: string; email: string; whatsappNumber: string; routineDiscount?: RoutineDiscountSettings; saleWidget?: SaleWidgetConfig;
 };
 const object = (value: unknown): Row => value !== null && typeof value === "object" && !Array.isArray(value) ? value as Row : {};
 const text = (value: unknown, fallback = ""): string => typeof value === "string" && value.trim() ? value.replace(/<[^>]*>/g, " ").trim() : fallback;
@@ -159,7 +160,10 @@ export function normalizeSettings(payload: unknown): StoreSettings {
   const phone = text(row.phone, storeConfig.phone);
   return { ...storeConfig, ...(row.routineDiscount ? { routineDiscount: validateRoutineSettings(row.routineDiscount) } : {}), shippingFlatRate: Math.max(0, number(row.standardShippingFee, storeConfig.shippingFlatRate)),
     freeShippingThreshold: Math.max(0, number(row.freeShippingThreshold, storeConfig.freeShippingThreshold)), phone,
-    email: text(row.email, storeConfig.email), whatsappNumber: storeConfig.whatsappNumber };
+    email: text(row.email, storeConfig.email), whatsappNumber: storeConfig.whatsappNumber,
+    // Backend value always wins (including a disabled widget); fall back to the
+    // bundled default only when the backend provides nothing.
+    saleWidget: coerceSaleWidget(row.saleWidget) ?? DEFAULT_SALE_WIDGET };
 }
 
 export const catalogApi = {
@@ -172,7 +176,7 @@ export const catalogApi = {
     const results = await Promise.all(products.filter(p => p.id).map(async product => {
       const payload = await apiRequest<unknown>("/api/reviews/product/" + encodeURIComponent(product.id!));
       if (!Array.isArray(payload)) throw new ApiError("Reviews were unavailable.", 0, "invalid-response");
-      return payload.map(object).map(row => ({ name: text(row.reviewerName, "LEVA customer"), city: text(row.city), rating: Math.max(1, Math.min(5, number(row.rating, 5))), quote: text(row.content), product: text(row.productName, product.name), verified: enabled(row.verifiedPurchase) })).filter(review => review.quote);
+      return payload.map(object).map(row => ({ productId: product.id, name: text(row.reviewerName, "LEVA customer"), city: text(row.city), rating: Math.max(1, Math.min(5, number(row.rating, 5))), quote: text(row.content), product: text(row.productName, product.name), verified: enabled(row.verifiedPurchase) })).filter(review => review.quote);
     }));
     return results.flat();
   },

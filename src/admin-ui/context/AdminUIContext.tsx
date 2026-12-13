@@ -4,7 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { ApiError } from '@/lib/api/client';
 import { adminApi, isAdmin } from '@/lib/api/admin';
 import { uiRequest, productFromAPI, bundleFromAPI, couponFromAPI, categoryFromAPI, settingsFromAPI, allOrders, requirementsForPage, moduleForRequest, type ModuleFlags } from '../api';
-import type { AdminPage, Product, Category, Order, Customer, Review, AudioReview, ContactMessage, Bundle, Coupon, GlobalAttribute, StoreSettings, StorefrontNavigationItem, HomepageSectionSetting, RoutineDiscountSettings } from '../types';
+import type { AdminPage, Product, Category, Order, Customer, Review, AudioReview, ContactMessage, Bundle, Coupon, GlobalAttribute, StoreSettings, StorefrontNavigationItem, HomepageSectionSetting, RoutineDiscountSettings, SaleWidgetConfig } from '../types';
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
 export interface ToastItem {
     id: string;
@@ -81,6 +81,7 @@ interface AdminUIContextType {
     deleteContactMessage: (id: string) => Promise<boolean>;
     updateSettings: (settings: Partial<StoreSettings>) => Promise<boolean>;
     updateRoutineDiscountSettings: (routineDiscount: RoutineDiscountSettings) => Promise<boolean>;
+    updateSaleWidget: (saleWidget: SaleWidgetConfig) => Promise<boolean>;
     updateAppearanceSettings: (nav: StorefrontNavigationItem[], sections: HomepageSectionSetting[]) => Promise<boolean>;
     addGlobalAttribute: (attr: Partial<GlobalAttribute>) => Promise<GlobalAttribute>;
     updateGlobalAttribute: (id: string, patch: Partial<GlobalAttribute>) => Promise<boolean>;
@@ -265,6 +266,7 @@ export const AdminUIProvider: React.FC<{
     const deleteContactMessage = async (id: string) => { await mutate('contact/' + id, 'DELETE'); return true; };
     const updateSettings = async (p: Partial<StoreSettings>) => { const merged = { ...settings, ...p }; const base = Object.fromEntries(['storeName', 'email', 'phone', 'address', 'currency', 'standardShippingFee', 'freeShippingThreshold', 'taxRate'].map(key => [key, (merged as any)[key]])); await mutate('settings', 'PUT', { ...base, defaultMetaTitle: merged.metaTitle, defaultMetaDescription: merged.metaDescription }); if(p.socialLinks)await mutate('settings/social','PUT',{socialLinks:p.socialLinks}); return true; };
     const updateRoutineDiscountSettings = async (p: RoutineDiscountSettings) => { await mutate('settings/routine', 'PUT', p); return true; };
+    const updateSaleWidget = async (p: SaleWidgetConfig) => { await mutate('settings/sale-widget', 'PUT', p, 'settings'); return true; };
     const updateAppearanceSettings = async (nav: StorefrontNavigationItem[], sections: HomepageSectionSetting[]) => { await mutate('settings', 'PUT', { storefrontNavigation: nav, homepageSections: sections },'appearance'); return true; };
     const addGlobalAttribute = async (p: Partial<GlobalAttribute>) => mutate<GlobalAttribute>('global-attributes', 'POST', p);
     const updateGlobalAttribute = async (id: string, p: Partial<GlobalAttribute>) => { const current = globalAttributes.find(a => a.id === id); await uiRequest('global-attributes/' + id, 'PUT', p); if (p.terms) {
@@ -279,7 +281,7 @@ export const AdminUIProvider: React.FC<{
     const deleteGlobalAttribute = async (id: string) => { await mutate('global-attributes/' + id, 'DELETE'); return true; };
     const saveModules = async (flags: ModuleFlags) => { const next = await uiRequest<ModuleFlags>('admin/features', 'PUT', flags); for(const key of Object.keys(flags)){loaded.current.delete(key);setLoadedModules(prev=>({...prev,[key]:false}));}setModules(next);showToast('Feature settings saved.'); };
     const setBestSeller = async (id: string, enabled: boolean) => { await mutate('admin/best-sellers/' + id, 'PUT', { isBestseller: enabled }); };
-    return <AdminUIContext.Provider value={{ activePage, activePageParams, setActivePage, adminUser, products, categories, orders, customers, reviews, audioReviews, contactMessages, bundles, coupons, globalAttributes, settings, navigation, homepageSections, addProduct, updateProduct, deleteProduct, reorderProducts, addCategory, updateCategory, deleteCategory, updateOrderStatus, updateOrderTracking, deleteOrder, addBundle, updateBundle, deleteBundle, addCoupon, updateCoupon, deleteCoupon, addReview, updateReviewStatus, deleteReview, addAudioReview, deleteAudioReview, updateContactStatus, deleteContactMessage, updateSettings, updateRoutineDiscountSettings, updateAppearanceSettings, addGlobalAttribute, updateGlobalAttribute, deleteGlobalAttribute, toasts, showToast, dismissToast, confirm, prompt, dialogState, closeDialog, modules, saveModules, loading, pending: pendingCount > 0 || mutations > 0, moduleLoading, loadedModules, errors, reload, login, logout, dashboard, reports, bestSellers, setBestSeller }}>{children}</AdminUIContext.Provider>;
+    return <AdminUIContext.Provider value={{ activePage, activePageParams, setActivePage, adminUser, products, categories, orders, customers, reviews, audioReviews, contactMessages, bundles, coupons, globalAttributes, settings, navigation, homepageSections, addProduct, updateProduct, deleteProduct, reorderProducts, addCategory, updateCategory, deleteCategory, updateOrderStatus, updateOrderTracking, deleteOrder, addBundle, updateBundle, deleteBundle, addCoupon, updateCoupon, deleteCoupon, addReview, updateReviewStatus, deleteReview, addAudioReview, deleteAudioReview, updateContactStatus, deleteContactMessage, updateSettings, updateRoutineDiscountSettings, updateSaleWidget, updateAppearanceSettings, addGlobalAttribute, updateGlobalAttribute, deleteGlobalAttribute, toasts, showToast, dismissToast, confirm, prompt, dialogState, closeDialog, modules, saveModules, loading, pending: pendingCount > 0 || mutations > 0, moduleLoading, loadedModules, errors, reload, login, logout, dashboard, reports, bestSellers, setBestSeller }}>{children}</AdminUIContext.Provider>;
 };
 export function useAdminUI() { const context = useContext(AdminUIContext); if (!context)
     throw new Error('AdminUIProvider is required.'); return context; }

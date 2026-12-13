@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect } from 'react';
-import { LayoutDashboard, Package, Layers, ShoppingBag, Users, Star, MessageSquare, Percent, Settings, Boxes, Sliders, BarChart3, Mic, Sparkles, LayoutTemplate, LogOut, Bell, Menu, X, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
+import { LayoutDashboard, Package, Layers, ShoppingBag, Users, Star, MessageSquare, Percent, Settings, Boxes, Sliders, BarChart3, Mic, Sparkles, LayoutTemplate, LogOut, Bell, Menu, X, ChevronLeft, ChevronRight, ExternalLink, Megaphone } from 'lucide-react';
 import { useAdminUI } from '../context/AdminUIContext';
 import { pageModule } from '../api';
 import { AdminPage } from '../types';
@@ -39,6 +39,7 @@ export const AdminLayout: React.FC<{
         { label: 'Sales Reports', icon: BarChart3, page: 'reports' as AdminPage },
         { label: 'Store Settings', icon: Settings, page: 'settings' as AdminPage },
         { label: 'Routine Discounts', icon: Percent, page: 'routine-discounts' as AdminPage },
+        { label: 'Sale Widget', icon: Megaphone, page: 'sale-widget' as AdminPage },
         ...(adminUser?.role === 'super_admin' ? [
             { label: 'Store Appearance', icon: LayoutTemplate, page: 'store-appearance' as AdminPage }
         ] : [])

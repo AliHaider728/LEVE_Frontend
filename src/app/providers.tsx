@@ -7,6 +7,7 @@ import { FloatingNav } from "@/components/layout/FloatingNav";
 import { Footer } from "@/components/layout/Footer";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { WhatsappButton } from "@/components/layout/WhatsappButton";
+import { SaleWidget1212 } from "@/components/layout/SaleWidget1212";
 import { useStoreData } from "@/store/catalog";
 import { usePathname } from "next/navigation";
 import { Toaster } from "@/components/ui/sonner";
@@ -22,6 +23,7 @@ function StorefrontShell({ children }: { children: ReactNode }) {
         <div className="min-w-0 min-h-[100svh]">{children}</div>
         <Footer />
         <WhatsappButton />
+        <SaleWidget1212 />
         <Toaster position="top-center" />
       </SmoothScroll>
     </>

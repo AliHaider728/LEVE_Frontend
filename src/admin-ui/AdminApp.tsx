@@ -25,6 +25,7 @@ import { CouponsPage } from './pages/CouponsPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { StoreSettingsPage } from './pages/StoreSettingsPage';
 import { RoutineDiscountsPage } from './pages/RoutineDiscountsPage';
+import { SaleWidgetPage } from './pages/SaleWidgetPage';
 import { BestSellersPage } from './pages/BestSellersPage';
 import { StoreAppearancePage } from './pages/StoreAppearancePage';
 /**
@@ -59,6 +60,7 @@ const AdminRouter: React.FC = () => {
             case 'reports': return <ReportsPage />;
             case 'settings': return <StoreSettingsPage />;
             case 'routine-discounts': return <RoutineDiscountsPage />;
+            case 'sale-widget': return <SaleWidgetPage />;
             case 'store-appearance': return <StoreAppearancePage />;
             default: return <DashboardPage />;
         }

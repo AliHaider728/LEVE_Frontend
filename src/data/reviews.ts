@@ -1,5 +1,5 @@
 /** Comprehensive customer reviews for LEVA skincare essentials. */
-export type Review = { name: string; city: string; rating: number; quote: string; product: string; verified?: boolean };
+export type Review = { name: string; city: string; rating: number; quote: string; product: string; verified?: boolean; productId?: string };
 
 export const reviews: Review[] = [
   {

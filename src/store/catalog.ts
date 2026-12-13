@@ -4,6 +4,7 @@ import type { Product } from "@/data/products";
 import type { Bundle } from "@/data/bundles";
 import type { Review } from "@/data/reviews";
 import { storeConfig } from "@/config/store";
+import { DEFAULT_SALE_WIDGET } from "@/config/sale";
 import { API_URL, ApiError } from "@/lib/api/client";
 import { catalogApi, type StoreSettings } from "@/lib/api/catalog";
 
@@ -13,7 +14,7 @@ type StoreData = {
   load: () => Promise<void>;
 };
 export const useStoreData = create<StoreData>((set, get) => ({
-  products: [], bundles: [], reviews: [], settings: storeConfig,
+  products: [], bundles: [], reviews: [], settings: { ...storeConfig, saleWidget: DEFAULT_SALE_WIDGET },
   loading: false, ready: false, notice: "", reviewsLive: false,
   load: async () => {
     if (get().loading || get().ready) return;

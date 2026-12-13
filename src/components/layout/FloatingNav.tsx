@@ -17,49 +17,31 @@ export function FloatingNav(){
  const header=useRef<HTMLElement>(null);
  const [searchOpen,setSearchOpen]=useState(false);
  const [scrolled,setScrolled]=useState(false);
- const [hidden,setHidden]=useState(false);
- const [isMounted,setIsMounted]=useState(false);
- const hiddenRef=useRef(false);
  const scrolledRef=useRef(false);
  const pathname=useRouterState({select:state=>state.location.pathname});
- const cartOpen=useCart(state=>state.open);
  const setCartOpen=useCart(state=>state.setOpen);
  const count=useCart(state=>Object.values(state.items).reduce((sum,n)=>sum+n,0)+Object.values(state.bundles).reduce((sum,n)=>sum+n,0)+Object.values(state.custom).reduce((sum,n)=>sum+n,0));
  const wishCount=useWishlist(state=>state.hydrated?state.saved.length:0);
 
+ // Header stays visible at every scroll position; we only track `scrolled`
+ // to add a subtle shadow once the page has moved.
  useEffect(()=>{
-  setIsMounted(true);
- },[]);
-
- useEffect(()=>{
-  let sampledY=Math.max(0,window.scrollY);
   let frame=0;
-  const show=(value:boolean)=>{
-   if(hiddenRef.current!==value){hiddenRef.current=value;setHidden(value);}
-  };
   const update=()=>{
    const y=Math.max(0,window.scrollY);
    const isScrolled=y>32;
    if(scrolledRef.current!==isScrolled){scrolledRef.current=isScrolled;setScrolled(isScrolled);}
-   if(y<100||searchOpen||cartOpen||header.current?.querySelector('[data-state="open"],[aria-expanded="true"],:focus-visible')){
-    show(false);sampledY=y;return;
-   }
-   const delta=y-sampledY;
-   if(Math.abs(delta)<4)return;
-   sampledY=y;
-   if(delta>0&&y>140)show(true);
-   else if(delta<0)show(false);
   };
   const onScroll=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;update();});};
+  update();
   window.addEventListener('scroll',onScroll,{passive:true});
   return()=>{window.removeEventListener('scroll',onScroll);if(frame)cancelAnimationFrame(frame);};
- },[pathname,searchOpen,cartOpen]);
+ },[]);
 
  return <>
   <div
    data-store-header-wrapper
-   className={`fixed inset-x-0 top-0 z-40 w-full ${isMounted?'transition-transform duration-200 ease-out motion-reduce:transition-none':''} ${hidden?'-translate-y-full':'translate-y-0'}`}
-   onFocusCapture={()=>{hiddenRef.current=false;setHidden(false);}}
+   className="fixed inset-x-0 top-0 z-40 w-full"
   >
    <div
     data-announcement-bar

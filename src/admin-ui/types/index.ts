@@ -1,3 +1,6 @@
+export type { SaleWidgetConfig } from '@/config/sale';
+import type { SaleWidgetConfig } from '@/config/sale';
+
 export type AgeGroupCategory = '0-2' | '3-5' | '6-8' | '9-12' | '13+';
 
 export type ProductDetailBlockType =
@@ -400,6 +403,7 @@ export interface StoreSettings {
   standardShippingFee: number;
   taxRate: number;
   routineDiscount?: RoutineDiscountSettings;
+  saleWidget?: SaleWidgetConfig;
 }
 
 export type NavigationLinkType = 'internal_page' | 'category' | 'custom_internal_url' | 'external_url';
@@ -478,4 +482,5 @@ export type AdminPage =
   | 'settings'
   | 'routine-discounts'
   | 'best-sellers'
+  | 'sale-widget'
   | 'store-appearance';
