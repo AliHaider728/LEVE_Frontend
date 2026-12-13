@@ -11,6 +11,7 @@ import { useCart } from "@/store/cart";
 import { CountUp } from "@/components/shop/CountUp";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ProductBadge } from "@/components/product/ProductBadge";
 
 export const Route = createFileRoute("/bundles/")({
   head: () => ({
@@ -71,9 +72,12 @@ function BundleTile({ bundle }: { bundle: Bundle }) {
             ))}
           </div>
         )}
-        <div className="absolute left-3 top-3 z-10 flex gap-2">
-          <Badge variant="saving">Save {bundle.savePercent}%</Badge>
-          {included.length === 3 && <Badge>Best Value</Badge>}
+        <div className="absolute left-3 top-3 z-10 flex flex-col items-start gap-2">
+          <div className="flex gap-2">
+            <Badge variant="saving">Save {bundle.savePercent}%</Badge>
+            {included.length === 3 && <Badge>Best Value</Badge>}
+          </div>
+          {bundle.customBadge && <ProductBadge badge={bundle.customBadge} />}
         </div>
       </Link>
 

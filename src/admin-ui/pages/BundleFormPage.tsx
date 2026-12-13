@@ -7,13 +7,14 @@ import { Bundle, Product } from '../types';
 import { BundleGalleryImages } from '../components/bundles/BundleGalleryImages';
 import { formatPrice } from '../utils/formatters';
 import { getSafeImageSrc } from '../utils/images';
+import { ProductBadge } from '@/components/product/ProductBadge';
 interface SelectedProduct {
     product: Product;
     quantity: number;
     variant?: string;
 }
 export const BundleFormPage: React.FC = () => {
-    const { bundles, products, addBundle, updateBundle, activePageParams, setActivePage, showToast } = useAdminUI();
+    const { bundles, products, badges, addBundle, updateBundle, activePageParams, setActivePage, showToast } = useAdminUI();
     const isEditing = Boolean(activePageParams?.id);
     const existingBundle = isEditing ? bundles.find(b => b.id === activePageParams.id) : null;
     // Form State
@@ -27,6 +28,7 @@ export const BundleFormPage: React.FC = () => {
     const [routineSteps, setRoutineSteps] = useState(existingBundle?.routineSteps || '');
     const [showShop, setShowShop] = useState(existingBundle?.showShop !== false);
     const [featureHome, setFeatureHome] = useState(existingBundle?.featureHome || false);
+    const [badgeId, setBadgeId] = useState(existingBundle?.badgeId || '');
     // Selected Products
     const [selectedProducts, setSelectedProducts] = useState<SelectedProduct[]>(() => {
         if (existingBundle?.products && existingBundle.products.length > 0) {
@@ -110,6 +112,7 @@ export const BundleFormPage: React.FC = () => {
                 customPrice: discountType === 'custom' ? customPrice : undefined,
                 isActive,
                 isBestseller,
+                badgeId: badgeId || null,
                 badgeText: badgeText.trim(),
                 routineSteps: routineSteps.trim(),
                 showShop,
@@ -184,6 +187,20 @@ export const BundleFormPage: React.FC = () => {
                 <label className="block text-xs font-bold text-[#382b31]/80 mb-1">Marketing Badge Text</label>
                 <input type="text" disabled title="Backend endpoint not available for this option." value={badgeText} onChange={e => setBadgeText(e.target.value)} placeholder="e.g. Save 20% or Free Gift" className="w-full text-xs rounded-xl border border-[#ecdfe4] px-3 py-2"/>
               </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#382b31]/80 mb-1">Custom Badge</label>
+              <div className="flex items-center gap-3">
+                <select value={badgeId} onChange={e => setBadgeId(e.target.value)} className="flex-1 text-xs rounded-xl border border-[#ecdfe4] px-3 py-2 bg-white">
+                  <option value="">None</option>
+                  {badges.filter(b => b.isActive || b.id === badgeId).map(b => (
+                    <option key={b.id} value={b.id}>{b.name}{b.isActive ? '' : ' (inactive)'}</option>
+                  ))}
+                </select>
+                {(() => { const sel = badges.find(b => b.id === badgeId); return sel ? <ProductBadge preview badge={{ id: sel.id, text: sel.text, subtext: sel.subtext ?? null, style: sel.style, bgColor: sel.bgColor, textColor: sel.textColor, accentColor: sel.accentColor, animation: sel.animation, endsAt: null }} /> : null; })()}
+              </div>
+              <p className="text-[10px] text-[#382b31]/40 mt-1">Shows on this bundle&apos;s cards. Manage the library in Badges.</p>
             </div>
 
             <div>

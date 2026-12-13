@@ -363,6 +363,8 @@ export interface Bundle {
   endDate?: string;
   stock?: number;
   autoCalcStock?: boolean;
+  badgeId?: string | null;
+  badge?: Badge | null;
 }
 
 export interface Coupon {

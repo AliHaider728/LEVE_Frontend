@@ -1,4 +1,5 @@
 import { products } from "@/data/products";
+import type { ProductBadgeData } from "@/lib/badge";
 
 export type Bundle = {
   id?: string;
@@ -10,6 +11,7 @@ export type Bundle = {
   productSlugs: string[];
   price: number;
   savePercent: number;
+  customBadge?: ProductBadgeData | null;
 };
 
 export const bundles: Bundle[] = [
