@@ -59,7 +59,7 @@ export function ProductBadge({
   return (
     <motion.span
       aria-hidden
-      className={`pointer-events-none relative inline-flex select-none items-center gap-1 overflow-hidden px-2 py-[3px] text-[10px] font-semibold leading-tight shadow-sm sm:px-2.5 sm:text-xs ${className}`}
+      className={`pointer-events-none relative inline-flex min-h-7 select-none items-center gap-1 overflow-hidden px-3 text-xs font-medium uppercase leading-tight tracking-widest shadow-sm ${className}`}
       style={{
         backgroundColor: badge.bgColor,
         color: badge.textColor,
@@ -83,7 +83,7 @@ export function ProductBadge({
       )}
 
       <span className="flex min-w-0 flex-col">
-        <span className="truncate uppercase tracking-wide">{badge.text}</span>
+        <span className="truncate">{badge.text}</span>
         {badge.subtext && (
           <span className="truncate text-[8px] font-medium uppercase tracking-wide opacity-85 sm:text-[9px]">
             {badge.subtext}
