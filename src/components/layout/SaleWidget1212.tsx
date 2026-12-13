@@ -47,20 +47,20 @@ const pad = (value: number) => String(value).padStart(2, "0");
  * widget — no fixed px. 1cqw = 1% of the tag's rendered width.
  */
 const POS = {
-  title: { cx: 52, cy: 38 }, // "12.12"
-  sale: { cx: 52, cy: 47.5 }, // "SALE"
-  pill: { cx: 52, cy: 57.3 }, // "SPECIAL SALE ON" / "EVERYTHING"
+  title: { cx: 52, cy: 33 }, // "12.12" — lifted up to fill the open top area under the bow
+  sale: { cx: 52, cy: 45 }, // "SALE" — midpoint of 12.12 (33) and the fixed pill (57.3) → even rhythm
+  pill: { cx: 52, cy: 57.3 }, // "SPECIAL SALE ON" / "EVERYTHING" (centred in the printed pill)
   tagline: { cx: 52.5, cy: 66.1 }, // "Limited Time Only" (between the two thin lines)
   countdown: { left: 22.5, right: 14.5, top: 68.6, height: 7.2 }, // 4 printed boxes
   button: { left: 26.5, top: 78, width: 54, height: 7 }, // burgundy CTA
 } as const;
 
 const SIZE = {
-  title: 10, // cqw
+  title: 11.5, // cqw — enlarged so the lifted "12.12" fills the upper area, not floating
   titleTrack: -0.25,
-  sale: 5,
+  sale: 5.8,
   saleTrack: 1.4,
-  preText: 2.4,
+  preText: 3.4, // was 2.4 — "SPECIAL SALE ON" was almost unreadable; bigger + weight 600
   suffix: 2.4,
   tagline: 2.8,
   count: 4.5,
@@ -186,7 +186,7 @@ function SaleTag({
         <Mark
           cx={POS.pill.cx}
           cy={POS.pill.cy}
-          style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.6cqw", maxWidth: "54cqw" }}
+          style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "1cqw", maxWidth: "54cqw" }}
         >
           {config.preText && (
             <span style={{ fontWeight: 600, fontSize: `${SIZE.preText}cqw`, textTransform: "uppercase", letterSpacing: "0.12cqw", lineHeight: 1 }}>
@@ -335,11 +335,12 @@ export function SaleWidget1212({ previewConfig }: { previewConfig?: SaleWidgetCo
 
   const assembly = (
     <motion.div
-      // Pendulum pivots at the top of the ribbon (≈45% across, very top edge).
+      // Pendulum pivots at the top of the ribbon (≈45% across, very top edge). The swing
+      // runs continuously and never pauses or resets on hover/focus/interaction — only
+      // prefers-reduced-motion makes it static (swing is undefined then).
       style={{ transformOrigin: "45% 0%" }}
       animate={swing}
       transition={swing ? { duration: 5, repeat: Infinity, ease: "easeInOut" } : undefined}
-      whileHover={swing ? { rotate: 0 } : undefined}
     >
       <SaleTag
         config={config}
