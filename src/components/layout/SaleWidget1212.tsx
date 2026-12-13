@@ -18,10 +18,16 @@ const FONT = "var(--font-poppins), system-ui, -apple-system, sans-serif";
 const INK = "#7a1b38";
 const BTN_TEXT = "#ffffff";
 
-/** Natural size of the trimmed artwork → the wrapper keeps this exact aspect ratio. */
-const ART_SRC = "/sale/sale-tag-blank-trim.webp";
+/**
+ * Natural size of the artwork → the wrapper keeps this exact aspect ratio.
+ * `sale-tag-crop` is the trimmed tag with ~14.5% of empty space removed (the top
+ * hang-strap + one clean band of the empty tag interior), so the printed pill,
+ * boxes and button sit higher and the content is balanced. The printed slots are
+ * fixed in the image, so every overlay %-coordinate below is measured from THIS crop.
+ */
+const ART_SRC = "/sale/sale-tag-crop.webp";
 const ART_W = 673;
-const ART_H = 1268;
+const ART_H = 1084;
 
 /** Storefront routes where the widget must not appear. (/admin never mounts the storefront shell.) */
 const HIDDEN_PREFIXES = ["/checkout", "/cart", "/admin"];
@@ -47,25 +53,25 @@ const pad = (value: number) => String(value).padStart(2, "0");
  * widget — no fixed px. 1cqw = 1% of the tag's rendered width.
  */
 const POS = {
-  title: { cx: 52, cy: 33 }, // "12.12" — lifted up to fill the open top area under the bow
-  sale: { cx: 52, cy: 45 }, // "SALE" — midpoint of 12.12 (33) and the fixed pill (57.3) → even rhythm
-  pill: { cx: 52, cy: 57.3 }, // "SPECIAL SALE ON" / "EVERYTHING" (centred in the printed pill)
-  tagline: { cx: 52.5, cy: 66.1 }, // "Limited Time Only" (between the two thin lines)
-  countdown: { left: 22.5, right: 14.5, top: 68.6, height: 7.2 }, // 4 printed boxes
-  button: { left: 26.5, top: 78, width: 54, height: 7 }, // burgundy CTA
+  title: { cx: 52, cy: 32 }, // "12.12"
+  sale: { cx: 52, cy: 40 }, // "SALE"
+  pill: { cx: 52, cy: 50.5 }, // "SPECIAL SALE ON" / "EVERYTHING" (centred in the printed pill)
+  tagline: { cx: 52.5, cy: 60.3 }, // "Limited Time Only" (between the two thin printed lines)
+  countdown: { left: 22.5, right: 14.5, top: 63.3, height: 8.4 }, // 4 printed boxes
+  button: { left: 26.5, top: 74.3, width: 54, height: 8.2 }, // burgundy CTA
 } as const;
 
 const SIZE = {
-  title: 11.5, // cqw — enlarged so the lifted "12.12" fills the upper area, not floating
+  title: 11.5, // cqw
   titleTrack: -0.25,
-  sale: 5.8,
-  saleTrack: 1.4,
-  preText: 3.4, // was 2.4 — "SPECIAL SALE ON" was almost unreadable; bigger + weight 600
-  suffix: 2.4,
-  tagline: 2.8,
-  count: 4.5,
-  countLabel: 2.1,
-  cta: 4.3,
+  sale: 5.2,
+  saleTrack: 1.5,
+  preText: 3.4,
+  suffix: 2.6,
+  tagline: 3.8,
+  count: 6,
+  countLabel: 2.8,
+  cta: 4.9,
 } as const;
 
 /**
@@ -226,10 +232,10 @@ function SaleTag({
           >
             {units.map(({ key, label }) => (
               <div key={key} style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-                <span style={{ fontWeight: 600, fontSize: `${SIZE.count}cqw`, color: INK, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
+                <span style={{ fontWeight: 700, fontSize: `${SIZE.count}cqw`, color: INK, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
                   {pad(parts[key])}
                 </span>
-                <span style={{ fontWeight: 500, fontSize: `${SIZE.countLabel}cqw`, color: `${INK}cc`, textTransform: "uppercase", letterSpacing: "0.1cqw", marginTop: "0.5cqw", lineHeight: 1 }}>
+                <span style={{ fontWeight: 500, fontSize: `${SIZE.countLabel}cqw`, color: `${INK}cc`, textTransform: "uppercase", letterSpacing: "0.08cqw", marginTop: "0.5cqw", lineHeight: 1 }}>
                   {label}
                 </span>
               </div>
