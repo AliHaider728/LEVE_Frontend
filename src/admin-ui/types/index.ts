@@ -140,6 +140,7 @@ export interface Product {
   price: number;
   originalPrice?: number | null;
   discountPercent?: number;
+  badgeId?: string | null;
   rating: number;
   reviewCount: number;
   category: string;
@@ -461,6 +462,22 @@ export interface GlobalAttribute {
   terms: GlobalAttributeTerm[];
 }
 
+export interface Badge {
+  id: string;
+  name: string;
+  text: string;
+  subtext?: string | null;
+  style: 'tag' | 'ribbon' | 'pill';
+  bgColor: string;
+  textColor: string;
+  accentColor: string;
+  animation: 'none' | 'swing' | 'shimmer' | 'pulse';
+  isActive: boolean;
+  endsAt?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export type AdminPage =
   | 'feature-management'
   | 'dashboard'
@@ -483,4 +500,5 @@ export type AdminPage =
   | 'routine-discounts'
   | 'best-sellers'
   | 'sale-widget'
+  | 'badges'
   | 'store-appearance';

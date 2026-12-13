@@ -12,6 +12,7 @@ import { getPriceDisplay } from "@/lib/pricing";
 import { useCart } from "@/store/cart";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ProductBadge } from "@/components/product/ProductBadge";
 import { Link } from "@/lib/router-compat";
 import { Star, CheckCircle2, ShieldCheck, Truck, ArrowRight, Sparkles } from "lucide-react";
 
@@ -85,11 +86,14 @@ function Stage({ i }: { i: number }) {
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         </AnimatePresence>
-        {p.badge && (
-          <div className="absolute left-4 top-4 z-10">
-            <span className="inline-flex items-center gap-1 rounded-full bg-primary/90 px-3 py-1 text-xs font-medium text-primary-foreground backdrop-blur-md shadow-sm">
-              <Sparkles className="size-3 text-accent" /> {p.badge}
-            </span>
+        {(p.badge || p.customBadge) && (
+          <div className="absolute left-4 top-4 z-10 flex flex-col items-start gap-1.5">
+            {p.badge && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-primary/90 px-3 py-1 text-xs font-medium text-primary-foreground backdrop-blur-md shadow-sm">
+                <Sparkles className="size-3 text-accent" /> {p.badge}
+              </span>
+            )}
+            {p.customBadge && <ProductBadge badge={p.customBadge} />}
           </div>
         )}
       </Link>

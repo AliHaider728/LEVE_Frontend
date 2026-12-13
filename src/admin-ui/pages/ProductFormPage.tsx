@@ -11,8 +11,10 @@ import { PricingOffersSection } from '../components/products/PricingOffersSectio
 import { ProductDetailContentBuilder } from '../components/products/ProductDetailContentBuilder';
 import { CategoryFormModal } from '../components/categories/CategoryFormModal';
 import { getSafeImageSrc } from '../utils/images';
+import { ProductBadge } from '@/components/product/ProductBadge';
+import type { ProductBadgeData } from '@/lib/badge';
 export const ProductFormPage: React.FC = () => {
-    const { products, categories, globalAttributes, addProduct, updateProduct, addCategory, activePageParams, setActivePage, showToast, settings } = useAdminUI();
+    const { products, categories, globalAttributes, badges, addProduct, updateProduct, addCategory, activePageParams, setActivePage, showToast, settings } = useAdminUI();
     const isEditing = Boolean(activePageParams?.id);
     const existingProduct = isEditing ? products.find(p => p.id === activePageParams.id) : null;
     // Basic info
@@ -65,6 +67,13 @@ export const ProductFormPage: React.FC = () => {
     const [isBestseller, setIsBestseller] = useState(existingProduct?.isBestseller || false);
     const [isNewArrival, setIsNewArrival] = useState(existingProduct?.isNewArrival || false);
     const [isSpotlight, setIsSpotlight] = useState(existingProduct?.isSpotlight || false);
+    const [badgeId, setBadgeId] = useState<string>(existingProduct?.badgeId || '');
+    const selectedBadge = badges.find(b => b.id === badgeId);
+    const selectedBadgePreview: ProductBadgeData | null = selectedBadge ? {
+        id: selectedBadge.id, text: selectedBadge.text, subtext: selectedBadge.subtext || null,
+        style: selectedBadge.style, bgColor: selectedBadge.bgColor, textColor: selectedBadge.textColor,
+        accentColor: selectedBadge.accentColor, animation: selectedBadge.animation, endsAt: selectedBadge.endsAt || null,
+    } : null;
     const [soldCount] = useState<string>(existingProduct?.soldCount ? String(existingProduct.soldCount) : '');
     // Images
     const [images, setImages] = useState<string[]>(existingProduct?.images || []);
@@ -140,7 +149,7 @@ export const ProductFormPage: React.FC = () => {
                 isBestseller,
                 isNewArrival,
                 isSpotlight,
-
+                badgeId: badgeId || null,
                 safetyInfo,
                 metaTitle,
                 metaDescription
@@ -463,6 +472,22 @@ export const ProductFormPage: React.FC = () => {
               <div>
                 <label className="block text-xs font-bold text-[#382b31]/80 mb-1">Sold Count (Social Proof)</label>
                 <input type="number" min="0" value={soldCount} disabled title="Sales totals are derived from orders; this backend has no manual sold-count endpoint." placeholder="Derived from orders" className="w-full text-xs rounded-xl border border-[#ecdfe4] px-3 py-2"/>
+              </div>
+
+              <div className="pt-2 border-t border-[#ecdfe4]">
+                <label className="block text-xs font-bold text-[#382b31]/80 mb-1">Custom Badge</label>
+                <select value={badgeId} onChange={e => setBadgeId(e.target.value)} className="w-full text-xs rounded-xl border border-[#ecdfe4] px-3 py-2 bg-white">
+                  <option value="">None</option>
+                  {badges.filter(b => b.isActive || b.id === badgeId).map(b => (
+                    <option key={b.id} value={b.id}>{b.name || b.text}{b.isActive ? '' : ' (disabled)'}</option>
+                  ))}
+                </select>
+                {selectedBadgePreview && (
+                  <div className="mt-2 flex items-center justify-center min-h-[48px] py-2 rounded-xl bg-[#FFF4F6]" style={{ containerType: 'inline-size' } as React.CSSProperties}>
+                    <ProductBadge badge={selectedBadgePreview} preview />
+                  </div>
+                )}
+                <span className="text-[10px] text-[#382b31]/40 mt-1 block">Manage badges under the Badges section. Assign the same badge to many products at once from the Products list.</span>
               </div>
             </div>
           </div>

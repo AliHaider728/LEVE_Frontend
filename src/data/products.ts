@@ -1,3 +1,5 @@
+import type { ProductBadgeData } from "@/lib/badge";
+
 export type Product = {
   id?: string;
   sku?: string;
@@ -20,6 +22,8 @@ export type Product = {
   hoverImage: string;
   galleryImages?: string[];
   badge?: "Best Seller" | "New" | "Save 20%" | "Limited Stock" | "Sold Out" | string;
+  /** Admin-managed custom badge resolved from the API (active, non-expired only). */
+  customBadge?: ProductBadgeData | null;
   stock: number;
   stockQuantity?: number | null;
   trackInventory?: boolean;

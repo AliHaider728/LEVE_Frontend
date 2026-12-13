@@ -1,6 +1,7 @@
 import { products as localProducts, type Product } from "@/data/products";
 import { bundles as localBundles, type Bundle } from "@/data/bundles";
 import { type Review } from "@/data/reviews";
+import { normalizeBadge } from "@/lib/badge";
 import { storeConfig } from "@/config/store";
 import { apiRequest, ApiError } from "./client";
 
@@ -112,6 +113,7 @@ export function normalizeSingleProduct(rowPayload: unknown, fallbackProduct?: Pr
     reviewCount: number(row.reviewCount, 0),
     addedAt: text(row.createdAt, fallback.addedAt),
     badge,
+    customBadge: normalizeBadge((row as Record<string, unknown>).badge),
   };
 }
 

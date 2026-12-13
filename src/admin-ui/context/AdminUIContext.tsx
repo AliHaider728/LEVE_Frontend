@@ -3,8 +3,8 @@ import React, { createContext, useContext, useState, useCallback, useEffect, use
 import { usePathname, useRouter } from 'next/navigation';
 import { ApiError } from '@/lib/api/client';
 import { adminApi, isAdmin } from '@/lib/api/admin';
-import { uiRequest, productFromAPI, bundleFromAPI, couponFromAPI, categoryFromAPI, settingsFromAPI, allOrders, requirementsForPage, moduleForRequest, type ModuleFlags } from '../api';
-import type { AdminPage, Product, Category, Order, Customer, Review, AudioReview, ContactMessage, Bundle, Coupon, GlobalAttribute, StoreSettings, StorefrontNavigationItem, HomepageSectionSetting, RoutineDiscountSettings, SaleWidgetConfig } from '../types';
+import { uiRequest, productFromAPI, bundleFromAPI, couponFromAPI, badgeFromAPI, categoryFromAPI, settingsFromAPI, allOrders, requirementsForPage, moduleForRequest, type ModuleFlags } from '../api';
+import type { AdminPage, Product, Category, Order, Customer, Review, AudioReview, ContactMessage, Bundle, Coupon, Badge, GlobalAttribute, StoreSettings, StorefrontNavigationItem, HomepageSectionSetting, RoutineDiscountSettings, SaleWidgetConfig } from '../types';
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
 export interface ToastItem {
     id: string;
@@ -48,6 +48,7 @@ interface AdminUIContextType {
     contactMessages: ContactMessage[];
     bundles: Bundle[];
     coupons: Coupon[];
+    badges: Badge[];
     globalAttributes: GlobalAttribute[];
     settings: StoreSettings;
     navigation: StorefrontNavigationItem[];
@@ -72,6 +73,10 @@ interface AdminUIContextType {
     addCoupon: (coupon: Partial<Coupon>) => Promise<Coupon>;
     updateCoupon: (id: string, patch: Partial<Coupon>) => Promise<boolean>;
     deleteCoupon: (id: string) => Promise<boolean>;
+    addBadge: (badge: Partial<Badge>) => Promise<Badge>;
+    updateBadge: (id: string, patch: Partial<Badge>) => Promise<boolean>;
+    deleteBadge: (id: string) => Promise<boolean>;
+    bulkAssignBadge: (productIds: string[], badgeId: string | null) => Promise<number>;
     addReview: (review: Partial<Review>) => Promise<Review>;
     updateReviewStatus: (id: string, status: Review['status']) => Promise<boolean>;
     deleteReview: (id: string) => Promise<boolean>;
@@ -133,7 +138,7 @@ export const AdminUIProvider: React.FC<{
     const [mutations,setMutations]=useState(0);
     const bundleRecords=useRef<Bundle[]>([]);
     const [loading, setLoading] = useState(true), [errors, setErrors] = useState<Record<string, string>>({}), [modules, setModules] = useState<ModuleFlags>({});
-    const [products, setProducts] = useState<Product[]>([]), [categories, setCategories] = useState<Category[]>([]), [orders, setOrders] = useState<Order[]>([]), [customers, setCustomers] = useState<Customer[]>([]), [reviews, setReviews] = useState<Review[]>([]), [audioReviews, setAudioReviews] = useState<AudioReview[]>([]), [contactMessages, setContactMessages] = useState<ContactMessage[]>([]), [bundles, setBundles] = useState<Bundle[]>([]), [coupons, setCoupons] = useState<Coupon[]>([]), [globalAttributes, setGlobalAttributes] = useState<GlobalAttribute[]>([]), [settings, setSettings] = useState<StoreSettings>(emptySettings), [navigation, setNavigation] = useState<StorefrontNavigationItem[]>([]), [homepageSections, setHomepageSections] = useState<HomepageSectionSetting[]>([]), [dashboard, setDashboard] = useState<any>(null), [reports, setReports] = useState<any>(null), [bestSellers, setBestSellers] = useState<any[]>([]);
+    const [products, setProducts] = useState<Product[]>([]), [categories, setCategories] = useState<Category[]>([]), [orders, setOrders] = useState<Order[]>([]), [customers, setCustomers] = useState<Customer[]>([]), [reviews, setReviews] = useState<Review[]>([]), [audioReviews, setAudioReviews] = useState<AudioReview[]>([]), [contactMessages, setContactMessages] = useState<ContactMessage[]>([]), [bundles, setBundles] = useState<Bundle[]>([]), [coupons, setCoupons] = useState<Coupon[]>([]), [badges, setBadges] = useState<Badge[]>([]), [globalAttributes, setGlobalAttributes] = useState<GlobalAttribute[]>([]), [settings, setSettings] = useState<StoreSettings>(emptySettings), [navigation, setNavigation] = useState<StorefrontNavigationItem[]>([]), [homepageSections, setHomepageSections] = useState<HomepageSectionSetting[]>([]), [dashboard, setDashboard] = useState<any>(null), [reports, setReports] = useState<any>(null), [bestSellers, setBestSellers] = useState<any[]>([]);
     // Toast
     const [toasts, setToasts] = useState<ToastItem[]>([]);
     const dismissToast = useCallback((id: string) => {
@@ -188,6 +193,7 @@ export const AdminUIProvider: React.FC<{
             ['contact', async () => setContactMessages((await uiRequest<any[]>('contact')).map(m => ({ ...m, _id: m.id, status: m.status[0].toUpperCase() + m.status.slice(1).toLowerCase() })))],
             ['bundles', async () => { const data: any = await uiRequest('bundles?all=true'); bundleRecords.current=(data.bundles||[]).map(bundleFromAPI);setBundles(bundleRecords.current); }],
             ['coupons', async () => setCoupons((await uiRequest<any[]>('coupons')).map(couponFromAPI))],
+            ['badges', async () => setBadges((await uiRequest<any[]>('badges')).map(badgeFromAPI))],
             ['attributes', async () => setGlobalAttributes(await uiRequest('global-attributes'))],
             ['settings', async () => { const data: any = await uiRequest('settings'); setSettings(prev => ({ ...settingsFromAPI(data), routineDiscount: prev.routineDiscount })); setNavigation(data.storefrontNavigation || []); setHomepageSections(data.homepageSections || []); }],
             ['routineDiscounts', async () => { const routineDiscount: RoutineDiscountSettings = await uiRequest('settings/routine'); setSettings(prev => ({ ...prev, routineDiscount })); }],
@@ -216,7 +222,7 @@ export const AdminUIProvider: React.FC<{
     useEffect(()=>{if(adminUser&&!loading)void load(modules,[...required,'dashboard']);},[adminUser,loading,modules,required,load]);
     const reload=async()=>{if(errors.session||!adminUser)await bootstrap();else await load(modules,required,true);};
     const login=async(email:string,password:string)=>{const user=await adminApi.login(email,password);if(!isAdmin(user)){await adminApi.logout();throw new Error('Administrator access is required.');}await bootstrap(user);router.replace('/admin');};
-    const logout=async()=>{await adminApi.logout();setAdminUser(null);setProducts([]);setOrders([]);setCustomers([]);setCategories([]);setReviews([]);setAudioReviews([]);setContactMessages([]);setBundles([]);setCoupons([]);setGlobalAttributes([]);setModules({});loaded.current.clear();setLoadedModules({});router.replace('/admin/login');};
+    const logout=async()=>{await adminApi.logout();setAdminUser(null);setProducts([]);setOrders([]);setCustomers([]);setCategories([]);setReviews([]);setAudioReviews([]);setContactMessages([]);setBundles([]);setCoupons([]);setBadges([]);setGlobalAttributes([]);setModules({});loaded.current.clear();setLoadedModules({});router.replace('/admin/login');};
     const mutate=async<T,>(path:string,method:string,body?:unknown,explicitModule?:string):Promise<T>=>{
      const id=method+':'+path;if(mutationFlights.current.has(id))return mutationFlights.current.get(id) as Promise<T>;
      const operation=(async()=>{setMutations(value=>value+1);try{const result=await uiRequest<T>(path,method,body);const key=explicitModule||moduleForRequest(path);const related=key==='products'?['products','bundles','bestSellers','dashboard']:key==='orders'?['orders','products','customers','reports','dashboard']:key==='categories'?['categories','products']:key?[key]:[];await load(modules,related.filter(item=>item===key||loaded.current.has(item)),true);showToast('Changes saved.','success');return result;}catch(error){showToast(error instanceof Error?error.message:'Could not save changes.','error');throw error;}finally{setMutations(value=>Math.max(0,value-1));mutationFlights.current.delete(id);}})();mutationFlights.current.set(id,operation);return operation;
@@ -255,6 +261,11 @@ export const AdminUIProvider: React.FC<{
     const addCoupon = async (p: Partial<Coupon>) => couponFromAPI(await mutate('coupons', 'POST', couponPayload(p)));
     const updateCoupon = async (id: string, p: Partial<Coupon>) => { await mutate('coupons/' + id, 'PUT', couponPayload(p, id)); return true; };
     const deleteCoupon = async (id: string) => { await mutate('coupons/' + id, 'DELETE'); return true; };
+    const badgePayload = (p: Partial<Badge>, id?: string) => { const v = { ...badges.find(b => b.id === id), ...p }; return { name: v.name, text: v.text, subtext: v.subtext ?? null, style: v.style || 'tag', bgColor: v.bgColor, textColor: v.textColor, accentColor: v.accentColor, animation: v.animation || 'none', isActive: v.isActive !== false, endsAt: v.endsAt || null }; };
+    const addBadge = async (p: Partial<Badge>) => badgeFromAPI(await mutate('badges', 'POST', badgePayload(p)));
+    const updateBadge = async (id: string, p: Partial<Badge>) => { await mutate('badges/' + id, 'PUT', badgePayload(p, id)); if (loaded.current.has('products')) await load(modules, ['products'], true); return true; };
+    const deleteBadge = async (id: string) => { await mutate('badges/' + id, 'DELETE'); if (loaded.current.has('products')) await load(modules, ['products'], true); return true; };
+    const bulkAssignBadge = async (productIds: string[], badgeId: string | null) => { const res = await mutate<{ updated: number }>('products/bulk-badge', 'PUT', { productIds, badgeId }); return res?.updated || 0; };
     const addReview = async (p: Partial<Review>) => mutate<Review>('reviews/admin', 'POST', p);
     const updateReviewStatus = async (id: string, status: Review['status']) => { await mutate('reviews/' + id + '/' + (status === 'approved' ? 'approve' : 'reject'), 'PUT', {}); return true; };
     const deleteReview = async (id: string) => { await mutate('reviews/' + id, 'DELETE'); return true; };
@@ -281,7 +292,7 @@ export const AdminUIProvider: React.FC<{
     const deleteGlobalAttribute = async (id: string) => { await mutate('global-attributes/' + id, 'DELETE'); return true; };
     const saveModules = async (flags: ModuleFlags) => { const next = await uiRequest<ModuleFlags>('admin/features', 'PUT', flags); for(const key of Object.keys(flags)){loaded.current.delete(key);setLoadedModules(prev=>({...prev,[key]:false}));}setModules(next);showToast('Feature settings saved.'); };
     const setBestSeller = async (id: string, enabled: boolean) => { await mutate('admin/best-sellers/' + id, 'PUT', { isBestseller: enabled }); };
-    return <AdminUIContext.Provider value={{ activePage, activePageParams, setActivePage, adminUser, products, categories, orders, customers, reviews, audioReviews, contactMessages, bundles, coupons, globalAttributes, settings, navigation, homepageSections, addProduct, updateProduct, deleteProduct, reorderProducts, addCategory, updateCategory, deleteCategory, updateOrderStatus, updateOrderTracking, deleteOrder, addBundle, updateBundle, deleteBundle, addCoupon, updateCoupon, deleteCoupon, addReview, updateReviewStatus, deleteReview, addAudioReview, deleteAudioReview, updateContactStatus, deleteContactMessage, updateSettings, updateRoutineDiscountSettings, updateSaleWidget, updateAppearanceSettings, addGlobalAttribute, updateGlobalAttribute, deleteGlobalAttribute, toasts, showToast, dismissToast, confirm, prompt, dialogState, closeDialog, modules, saveModules, loading, pending: pendingCount > 0 || mutations > 0, moduleLoading, loadedModules, errors, reload, login, logout, dashboard, reports, bestSellers, setBestSeller }}>{children}</AdminUIContext.Provider>;
+    return <AdminUIContext.Provider value={{ activePage, activePageParams, setActivePage, adminUser, products, categories, orders, customers, reviews, audioReviews, contactMessages, bundles, coupons, badges, globalAttributes, settings, navigation, homepageSections, addProduct, updateProduct, deleteProduct, reorderProducts, addCategory, updateCategory, deleteCategory, updateOrderStatus, updateOrderTracking, deleteOrder, addBundle, updateBundle, deleteBundle, addCoupon, updateCoupon, deleteCoupon, addBadge, updateBadge, deleteBadge, bulkAssignBadge, addReview, updateReviewStatus, deleteReview, addAudioReview, deleteAudioReview, updateContactStatus, deleteContactMessage, updateSettings, updateRoutineDiscountSettings, updateSaleWidget, updateAppearanceSettings, addGlobalAttribute, updateGlobalAttribute, deleteGlobalAttribute, toasts, showToast, dismissToast, confirm, prompt, dialogState, closeDialog, modules, saveModules, loading, pending: pendingCount > 0 || mutations > 0, moduleLoading, loadedModules, errors, reload, login, logout, dashboard, reports, bestSellers, setBestSeller }}>{children}</AdminUIContext.Provider>;
 };
 export function useAdminUI() { const context = useContext(AdminUIContext); if (!context)
     throw new Error('AdminUIProvider is required.'); return context; }

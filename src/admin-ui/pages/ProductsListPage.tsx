@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from 'react';
-import { Plus, Search, Edit2, Trash2, Eye, EyeOff, GripVertical } from 'lucide-react';
+import { Plus, Search, Edit2, Trash2, Eye, EyeOff, GripVertical, Tag, X } from 'lucide-react';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -29,9 +29,12 @@ const SortableTableRow: React.FC<{
     </tr>);
 };
 export const ProductsListPage: React.FC = () => {
-    const { products, categories, updateProduct, deleteProduct, reorderProducts, setActivePage, showToast, confirm } = useAdminUI();
+    const { products, categories, badges, updateProduct, deleteProduct, reorderProducts, bulkAssignBadge, setActivePage, showToast, confirm } = useAdminUI();
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedCatFilter, setSelectedCatFilter] = useState('all');
+    const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+    const [bulkBadgeId, setBulkBadgeId] = useState('');
+    const [bulkBusy, setBulkBusy] = useState(false);
     const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
     const handleDragEnd = async (event: DragEndEvent) => {
         try {
@@ -54,6 +57,43 @@ export const ProductsListPage: React.FC = () => {
         const matchesCat = selectedCatFilter === 'all' || productCategorySlugs.includes(selectedCatFilter);
         return matchesSearch && matchesCat;
     });
+    const filteredIds = filteredProducts.map(p => p.id);
+    const selectedVisibleCount = filteredIds.filter(id => selectedIds.has(id)).length;
+    const allVisibleSelected = filteredIds.length > 0 && selectedVisibleCount === filteredIds.length;
+    const toggleOne = (id: string) => setSelectedIds(prev => { const next = new Set(prev); if (next.has(id)) next.delete(id); else next.add(id); return next; });
+    const toggleAllVisible = () => setSelectedIds(prev => {
+        const next = new Set(prev);
+        if (allVisibleSelected) filteredIds.forEach(id => next.delete(id));
+        else filteredIds.forEach(id => next.add(id));
+        return next;
+    });
+    const clearSelection = () => setSelectedIds(new Set());
+    const runBulkBadge = async (badgeId: string | null) => {
+        const ids = Array.from(selectedIds);
+        if (ids.length === 0) { showToast('Select at least one product.', 'warning'); return; }
+        const label = badgeId ? (badges.find(b => b.id === badgeId)?.name || badges.find(b => b.id === badgeId)?.text || 'this badge') : null;
+        const ok = await confirm({
+            title: badgeId ? 'Apply badge to selected products?' : 'Remove badge from selected products?',
+            description: badgeId
+                ? `"${label}" will be applied to ${ids.length} product${ids.length === 1 ? '' : 's'}, replacing any existing badge.`
+                : `The custom badge will be removed from ${ids.length} product${ids.length === 1 ? '' : 's'}.`,
+            confirmLabel: badgeId ? 'Apply Badge' : 'Remove Badge',
+            cancelLabel: 'Cancel',
+            destructive: !badgeId,
+        });
+        if (!ok) return;
+        setBulkBusy(true);
+        try {
+            const updated = await bulkAssignBadge(ids, badgeId);
+            showToast(`${badgeId ? 'Applied' : 'Removed'} badge on ${updated} product${updated === 1 ? '' : 's'}.`, 'success');
+            clearSelection();
+            setBulkBadgeId('');
+        } catch {
+            /* error toast already raised */
+        } finally {
+            setBulkBusy(false);
+        }
+    };
     const toggleVisibility = async (prod: Product) => {
         try {
             const nextState = !(prod.isVisible !== false);
@@ -108,6 +148,31 @@ export const ProductsListPage: React.FC = () => {
         </select>
       </div>
 
+      {/* Bulk actions bar */}
+      {selectedIds.size > 0 && (
+        <div className="bg-[#673742] text-white p-3 sm:p-4 rounded-3xl shadow-md flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2 font-bold text-xs">
+            <Tag className="w-4 h-4"/>
+            <span>{selectedIds.size} selected</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 ml-auto">
+            <select value={bulkBadgeId} onChange={e => setBulkBadgeId(e.target.value)} disabled={bulkBusy} className="px-3 py-2 text-xs font-bold rounded-xl border border-white/30 bg-white text-[#382b31] outline-none disabled:opacity-60">
+              <option value="">Choose a badge…</option>
+              {badges.filter(b => b.isActive).map(b => <option key={b.id} value={b.id}>{b.name || b.text}</option>)}
+            </select>
+            <button type="button" onClick={() => { void runBulkBadge(bulkBadgeId || null); }} disabled={bulkBusy || !bulkBadgeId} className="px-4 py-2 text-xs font-bold rounded-xl bg-white text-[#673742] hover:bg-white/90 disabled:opacity-50 disabled:cursor-not-allowed">
+              {bulkBusy ? 'Applying…' : 'Apply Badge'}
+            </button>
+            <button type="button" onClick={() => { void runBulkBadge(null); }} disabled={bulkBusy} className="px-4 py-2 text-xs font-bold rounded-xl border border-white/40 text-white hover:bg-white/10 disabled:opacity-50">
+              Remove Badge
+            </button>
+            <button type="button" onClick={clearSelection} disabled={bulkBusy} className="p-2 rounded-xl hover:bg-white/10" title="Clear selection">
+              <X className="w-4 h-4"/>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Table */}
       <div className="bg-white rounded-3xl border border-[#ecdfe4]/80 shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
@@ -117,6 +182,9 @@ export const ProductsListPage: React.FC = () => {
                 <thead className="bg-[#FFF4F6] text-[#382b31]/40 font-bold uppercase tracking-wider text-[10px]">
                   <tr>
                     <th className="p-4 pl-6 w-10"></th>
+                    <th className="p-4 w-10">
+                      <input type="checkbox" aria-label="Select all products" checked={allVisibleSelected} onChange={toggleAllVisible} className="h-4 w-4 rounded accent-[#673742] cursor-pointer"/>
+                    </th>
                     <th className="p-4">Product</th>
                     <th className="p-4">Categories</th>
                     <th className="p-4">SKU</th>
@@ -130,6 +198,9 @@ export const ProductsListPage: React.FC = () => {
                   {filteredProducts.map(prod => {
             const canMove = !searchQuery && selectedCatFilter === 'all';
             return (<SortableTableRow key={prod.id || prod.slug} id={prod.id} disabled={!canMove}>
+                        <td className="p-4">
+                          <input type="checkbox" aria-label={`Select ${prod.name}`} checked={selectedIds.has(prod.id)} onChange={() => toggleOne(prod.id)} className="h-4 w-4 rounded accent-[#673742] cursor-pointer"/>
+                        </td>
                         <td className="p-4">
                           <div className="flex items-center gap-3">
                             <img src={getSafeImageSrc(prod.images?.[0])} alt="" className="w-10 h-10 object-cover rounded-xl bg-[#FFF4F6] border border-[#ecdfe4]"/>
@@ -171,7 +242,7 @@ export const ProductsListPage: React.FC = () => {
                       </SortableTableRow>);
         })}
                   {filteredProducts.length === 0 && (<tr>
-                      <td colSpan={8} className="p-12 text-center text-[#382b31]/40 text-sm">
+                      <td colSpan={9} className="p-12 text-center text-[#382b31]/40 text-sm">
                         No products match your search or filter.
                       </td>
                     </tr>)}

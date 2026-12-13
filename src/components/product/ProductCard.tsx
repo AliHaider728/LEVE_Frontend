@@ -4,6 +4,7 @@ import type { Product } from "@/data/products";
 import { getPriceDisplay, getStockDisplay } from "@/lib/pricing";
 import { useCart } from "@/store/cart";
 import { WishlistButton } from "@/components/wishlist/WishlistButton";
+import { ProductBadge } from "@/components/product/ProductBadge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -66,6 +67,8 @@ export function ProductCard({ product, featured = false }: { product: Product; f
               {priceInfo.saveBadgeText}
             </Badge>
           )}
+          {/* Custom admin badge — stacked below the status/discount badges, clear of the heart (top-right) and hover bar (bottom). */}
+          {product.customBadge && <ProductBadge badge={product.customBadge} />}
         </div>
 
         {/* Wishlist Button on top-right */}
