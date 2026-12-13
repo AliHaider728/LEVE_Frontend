@@ -10,6 +10,7 @@ import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductReviews } from "@/components/product/ProductReviews";
 import { BundleCard } from "@/components/product/BundleCard";
 import { Badge } from "@/components/ui/badge";
+import { ProductBadge } from "@/components/product/ProductBadge";
 import { TrustRow } from "@/components/layout/TrustRow";
 import {
   Accordion,
@@ -56,6 +57,7 @@ export function ProductPage({ initialProduct }: { initialProduct?: Product | nul
             {priceInfo.hasDiscount && priceInfo.saveBadgeText && (
               <Badge variant="saving">{priceInfo.saveBadgeText}</Badge>
             )}
+            {product.customBadge && <ProductBadge badge={product.customBadge} />}
             <WishlistButton slug={product.slug} name={product.name} className="ml-auto" />
           </div>
           <p className="eyebrow mt-5">LEVA / Essential {product.number}</p>
