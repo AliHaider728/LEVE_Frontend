@@ -56,7 +56,7 @@ const POS = {
   title: { cx: 52, cy: 32 }, // "12.12"
   sale: { cx: 52, cy: 40 }, // "SALE"
   pill: { cx: 52, cy: 50.5 }, // "SPECIAL SALE ON" / "EVERYTHING" (centred in the printed pill)
-  tagline: { cx: 52.5, cy: 60.3 }, // "Limited Time Only" (between the two thin printed lines)
+  tagline: { cx: 52, cy: 61 }, // "Limited Time Only" — vertical centre on the two printed side lines (measured y≈61.0%)
   countdown: { left: 22.5, right: 14.5, top: 63.3, height: 8.4 }, // 4 printed boxes
   button: { left: 26.5, top: 74.3, width: 54, height: 8.2 }, // burgundy CTA
 } as const;
