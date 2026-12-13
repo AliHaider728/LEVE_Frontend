@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/free-port.mjs 3001",
     "dev": "next dev -p 3001",
     "build": "next build",
     "postbuild": "node scripts-postbuild.mjs",
