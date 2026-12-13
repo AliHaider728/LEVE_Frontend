@@ -53,8 +53,8 @@ const pad = (value: number) => String(value).padStart(2, "0");
  * widget — no fixed px. 1cqw = 1% of the tag's rendered width.
  */
 const POS = {
-  title: { cx: 52, cy: 32 }, // "12.12"
-  sale: { cx: 52, cy: 40 }, // "SALE"
+  title: { cx: 52, cy: 30 }, // "12.12" — raised to even the top gaps into the pill
+  sale: { cx: 52, cy: 40.5 }, // "SALE" — even gap between 12.12 and the printed pill
   pill: { cx: 52, cy: 50.5 }, // "SPECIAL SALE ON" / "EVERYTHING" (centred in the printed pill)
   tagline: { cx: 52, cy: 61 }, // "Limited Time Only" — vertical centre on the two printed side lines (measured y≈61.0%)
   countdown: { left: 22.5, right: 14.5, top: 63.3, height: 8.4 }, // 4 printed boxes
