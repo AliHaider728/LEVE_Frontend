@@ -201,7 +201,7 @@ export const AdminUIProvider: React.FC<{
             ['reports', async () => setReports(await uiRequest('admin/reports'))],
             ['bestSellers', async () => setBestSellers(await uiRequest('admin/best-sellers'))]];
 
-      await Promise.all(tasks.filter(([key])=>keys.includes(key)&&(key==='dashboard'||flags[key])).map(async([key,run])=>{
+      await Promise.all(tasks.filter(([key])=>keys.includes(key)&&(key==='dashboard'||key==='badges'||flags[key])).map(async([key,run])=>{
        if(flights.current.has(key))return flights.current.get(key);
        if(!force&&loaded.current.has(key))return;
        setModuleLoading(prev=>({...prev,[key]:true}));

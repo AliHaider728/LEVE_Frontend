@@ -41,7 +41,9 @@ const DEFAULTS = {
 };
 
 export const BadgesPage: React.FC = () => {
-    const { badges, addBadge, updateBadge, deleteBadge, showToast, confirm } = useAdminUI();
+    const { badges, addBadge, updateBadge, deleteBadge, showToast, confirm, errors, moduleLoading } = useAdminUI();
+    const loadError = errors?.badges;
+    const isLoading = moduleLoading?.badges;
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editId, setEditId] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
@@ -113,7 +115,16 @@ export const BadgesPage: React.FC = () => {
         </button>
       </div>
 
-      {badges.length === 0 ? (
+      {loadError ? (
+        <div className="bg-[#fff1f3] rounded-3xl p-6 border border-[#e7b7c2] text-center">
+          <p className="text-sm font-bold text-[#8a1c3b]">Could not load badges.</p>
+          <p className="text-xs text-[#8a1c3b]/70 mt-1">{loadError}</p>
+        </div>
+      ) : isLoading && badges.length === 0 ? (
+        <div className="bg-white rounded-3xl p-12 border border-[#ecdfe4]/80 text-center">
+          <p className="text-sm font-bold text-[#382b31]/50">Loading badges…</p>
+        </div>
+      ) : badges.length === 0 ? (
         <div className="bg-white rounded-3xl p-12 border border-[#ecdfe4]/80 text-center">
           <p className="text-sm font-bold text-[#382b31]/70">No badges yet.</p>
           <p className="text-xs text-[#382b31]/40 mt-1">Create your first badge to start labelling products. If the Badges feature was just added, run migration <span className="font-mono">003_add_product_badges.sql</span> first.</p>
