@@ -4,6 +4,7 @@ import { Plus, Edit2, Trash2, Search, Sparkles } from 'lucide-react';
 import { useAdminUI } from '../context/AdminUIContext';
 import { formatPrice } from '../utils/formatters';
 import { getSafeImageSrc } from '../utils/images';
+import { ProductBadge } from '@/components/product/ProductBadge';
 export const BundlesListPage: React.FC = () => {
     const { bundles, deleteBundle, setActivePage, confirm, moduleLoading, errors, reload } = useAdminUI();
     const [search, setSearch] = useState('');
@@ -55,13 +56,16 @@ export const BundlesListPage: React.FC = () => {
               <div>
                 <div className="relative aspect-video bg-[#FFF4F6] overflow-hidden">
                   <img src={getSafeImageSrc(bundleCover)} alt={bundle.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"/>
-                  <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                    {discountPct > 0 && (<span className="px-2.5 py-1 bg-[#673742] text-white text-[10px] font-black uppercase rounded-lg shadow-sm">
-                        Save {discountPct}%
-                      </span>)}
-                    {bundle.isBestseller && (<span className="px-2.5 py-1 bg-white text-[#673742] border border-[#673742]/20 text-[10px] font-black uppercase rounded-lg shadow-sm flex items-center gap-1">
-                        <Sparkles className="w-3 h-3 text-[#673742]"/> Popular
-                      </span>)}
+                  <div className="absolute top-3 left-3 flex flex-col items-start gap-1.5">
+                    <div className="flex flex-wrap gap-1.5">
+                      {discountPct > 0 && (<span className="px-2.5 py-1 bg-[#673742] text-white text-[10px] font-black uppercase rounded-lg shadow-sm">
+                          Save {discountPct}%
+                        </span>)}
+                      {bundle.isBestseller && (<span className="px-2.5 py-1 bg-white text-[#673742] border border-[#673742]/20 text-[10px] font-black uppercase rounded-lg shadow-sm flex items-center gap-1">
+                          <Sparkles className="w-3 h-3 text-[#673742]"/> Popular
+                        </span>)}
+                    </div>
+                    {bundle.badge && <ProductBadge preview badge={{ id: bundle.badge.id, text: bundle.badge.text, subtext: bundle.badge.subtext ?? null, style: bundle.badge.style, bgColor: bundle.badge.bgColor, textColor: bundle.badge.textColor, accentColor: bundle.badge.accentColor, animation: bundle.badge.animation, endsAt: null }} />}
                   </div>
                 </div>
 
