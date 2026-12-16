@@ -13,6 +13,10 @@ interface SelectedProduct {
     quantity: number;
     variant?: string;
 }
+// Bundle base price uses each product's REGULAR price (originalPrice), never its sale price.
+// Falls back to the current price when no regular price is set.
+const regularUnitPrice = (product?: Product | null): number =>
+    Math.max(Number(product?.originalPrice) || 0, Number(product?.price) || 0);
 export const BundleFormPage: React.FC = () => {
     const { bundles, products, badges, addBundle, updateBundle, activePageParams, setActivePage, showToast } = useAdminUI();
     const isEditing = Boolean(activePageParams?.id);
@@ -52,8 +56,7 @@ export const BundleFormPage: React.FC = () => {
     const [galleryImages, setGalleryImages] = useState<string[]>(existingBundle?.galleryImages || []);
     const originalTotal = useMemo(() => {
         return selectedProducts.reduce((sum, sp) => {
-            const price = sp.product.price || 0;
-            return sum + (price * sp.quantity);
+            return sum + (regularUnitPrice(sp.product) * sp.quantity);
         }, 0);
     }, [selectedProducts]);
     const finalPrice = useMemo(() => {
@@ -233,7 +236,7 @@ export const BundleFormPage: React.FC = () => {
                     <img src={getSafeImageSrc(sp.product.images?.[0])} alt="" className="w-12 h-12 object-cover rounded-xl border border-[#ecdfe4]"/>
                     <div>
                       <span className="font-bold text-xs text-[#382b31] block">{sp.product.name}</span>
-                      <span className="text-[11px] text-[#673742] font-semibold block">{formatPrice(sp.product.price)} each</span>
+                      <span className="text-[11px] text-[#673742] font-semibold block">{formatPrice(regularUnitPrice(sp.product))} each</span>
                     </div>
                   </div>
 
@@ -266,7 +269,7 @@ export const BundleFormPage: React.FC = () => {
               {searchTerm && (<div className="max-h-40 overflow-y-auto border border-[#ecdfe4] rounded-2xl p-2 bg-[#FFF4F6] space-y-1">
                   {availableProducts.map(p => (<button key={p.id} type="button" onClick={() => addProductToBundle(p)} className="w-full text-left p-2 rounded-xl bg-white hover:bg-[#FFF4F6] flex items-center justify-between text-xs font-semibold">
                       <span>{p.name}</span>
-                      <span className="font-bold text-[#673742]">{formatPrice(p.price)}</span>
+                      <span className="font-bold text-[#673742]">{formatPrice(regularUnitPrice(p))}</span>
                     </button>))}
                   {availableProducts.length === 0 && (<p className="text-center text-xs text-[#382b31]/40 py-2">No matching products found.</p>)}
                 </div>)}
