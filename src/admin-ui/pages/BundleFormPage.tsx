@@ -305,14 +305,14 @@ export const BundleFormPage: React.FC = () => {
 
             {/* Live Price Calculator */}
             <div className="p-4 rounded-2xl bg-[#FFF4F6] border border-[#ecdfe4] flex flex-wrap items-center justify-between gap-4">
-              <div>
+              {originalTotal > finalPrice && (<div>
                 <span className="text-[10px] uppercase font-bold text-[#382b31]/40 block">Combined Individual Items</span>
                 <span className="text-sm font-bold text-[#382b31]/60 line-through">{formatPrice(originalTotal)}</span>
-              </div>
-              <div>
+              </div>)}
+              {originalTotal > finalPrice && (<div>
                 <span className="text-[10px] uppercase font-bold text-[#673742] block">Customer Savings</span>
                 <span className="text-sm font-bold text-[#673742]">Save {formatPrice(originalTotal - finalPrice)}</span>
-              </div>
+              </div>)}
               <div>
                 <span className="text-[10px] uppercase font-bold text-[#673742] block">Bundle Final Price</span>
                 <span className="text-xl font-black text-[#673742]">{formatPrice(finalPrice)}</span>

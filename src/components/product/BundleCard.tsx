@@ -4,6 +4,7 @@ import { ArrowRight, ShoppingBag } from "lucide-react";
 import type { Bundle } from "@/data/bundles";
 import { getBundleOriginalPrice } from "@/data/bundles";
 import { formatPKR } from "@/config/store";
+import { getPriceDisplay } from "@/lib/pricing";
 import { useCart } from "@/store/cart";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ export function BundleCard({ bundle, featured = false }: { bundle: Bundle; featu
     .map((slug) => products.find((product) => product.slug === slug))
     .filter((product): product is (typeof products)[number] => Boolean(product));
   const original = getBundleOriginalPrice(bundle, products);
+  const bundlePricing = getPriceDisplay({ price: bundle.price, originalPrice: original });
   const isDuo = bundle.slug === "the-essentials" || bundle.name.toLowerCase().includes("duo") || included.length === 2;
 
   return (
@@ -48,9 +50,11 @@ export function BundleCard({ bundle, featured = false }: { bundle: Bundle; featu
           </div>
         )}
         <div className="absolute left-2.5 top-2.5 z-20 flex flex-wrap gap-1.5">
-          <Badge variant="saving" className="text-[10px] sm:text-xs">
-            Save {bundle.savePercent}%
-          </Badge>
+          {bundlePricing.hasDiscount && (
+            <Badge variant="saving" className="text-[10px] sm:text-xs">
+              Save {bundle.savePercent}%
+            </Badge>
+          )}
           {featured && <Badge className="text-[10px] sm:text-xs">Best Value</Badge>}
         </div>
       </Link>
@@ -60,9 +64,11 @@ export function BundleCard({ bundle, featured = false }: { bundle: Bundle; featu
           <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             {included.length} Products
           </span>
-          <span className="text-xs font-medium text-accent">
-            Save {formatPKR(original - bundle.price)}
-          </span>
+          {bundlePricing.hasDiscount && (
+            <span className="text-xs font-medium text-accent">
+              Save {formatPKR(original - bundle.price)}
+            </span>
+          )}
         </div>
 
         <h3 className="mt-1 text-lg font-light leading-snug sm:text-xl md:text-2xl">
@@ -81,9 +87,11 @@ export function BundleCard({ bundle, featured = false }: { bundle: Bundle; featu
           <strong className="text-base font-semibold text-foreground sm:text-lg">
             {formatPKR(bundle.price)}
           </strong>
-          <span className="text-xs text-muted-foreground line-through">
-            {formatPKR(original)}
-          </span>
+          {bundlePricing.hasDiscount && (
+            <span className="text-xs text-muted-foreground line-through">
+              {formatPKR(original)}
+            </span>
+          )}
         </div>
 
         <div className="mt-auto pt-3.5">

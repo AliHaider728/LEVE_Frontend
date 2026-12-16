@@ -7,6 +7,7 @@ import { ArrowRight, BadgeCheck, Check, Layers3, ShoppingBag, Sparkles, Truck } 
 import { getBundleOriginalPrice, bundles as localBundles, type Bundle } from "@/data/bundles";
 
 import { formatPKR } from "@/config/store";
+import { getPriceDisplay } from "@/lib/pricing";
 import { useCart } from "@/store/cart";
 import { CountUp } from "@/components/shop/CountUp";
 import { Badge } from "@/components/ui/badge";
@@ -39,6 +40,7 @@ function BundleTile({ bundle }: { bundle: Bundle }) {
     .map((s) => products.find((p) => p.slug === s))
     .filter((p): p is (typeof products)[number] => !!p);
   const original = getBundleOriginalPrice(bundle, products);
+  const bundlePricing = getPriceDisplay({ price: bundle.price, originalPrice: original });
   const isDuo = bundle.slug === "the-essentials" || bundle.name.toLowerCase().includes("duo") || included.length === 2;
   const showStaticImage = Boolean(bundle.image && !isDuo);
 
@@ -74,7 +76,7 @@ function BundleTile({ bundle }: { bundle: Bundle }) {
         )}
         <div className="absolute left-3 top-3 z-10 flex flex-col items-start gap-2">
           <div className="flex gap-2">
-            <Badge variant="saving">Save {bundle.savePercent}%</Badge>
+            {bundlePricing.hasDiscount && <Badge variant="saving">Save {bundle.savePercent}%</Badge>}
             {included.length === 3 && <Badge>Best Value</Badge>}
           </div>
           {bundle.customBadge && <ProductBadge badge={bundle.customBadge} />}
@@ -84,7 +86,7 @@ function BundleTile({ bundle }: { bundle: Bundle }) {
       <div className="flex flex-1 flex-col p-5 md:p-7">
         <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           <span>{included.length} Products</span>
-          <span className="font-medium text-accent">Save {formatPKR(original - bundle.price)}</span>
+          {bundlePricing.hasDiscount && <span className="font-medium text-accent">Save {formatPKR(original - bundle.price)}</span>}
         </div>
 
         <h2 className="mt-1 text-xl font-light text-foreground sm:text-2xl md:mt-2 md:text-3xl">
@@ -107,11 +109,13 @@ function BundleTile({ bundle }: { bundle: Bundle }) {
           <strong className="text-xl font-medium md:text-2xl">
             <CountUp value={bundle.price} format={fmt} />
           </strong>
-          <span className="text-sm text-muted-foreground line-through">{formatPKR(original)}</span>
+          {bundlePricing.hasDiscount && <span className="text-sm text-muted-foreground line-through">{formatPKR(original)}</span>}
         </p>
-        <p className="hidden text-sm text-primary md:block">
-          You save {formatPKR(original - bundle.price)}
-        </p>
+        {bundlePricing.hasDiscount && (
+          <p className="hidden text-sm text-primary md:block">
+            You save {formatPKR(original - bundle.price)}
+          </p>
+        )}
 
         <div className="mt-auto pt-4 md:pt-5">
           <Button

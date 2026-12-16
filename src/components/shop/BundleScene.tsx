@@ -6,6 +6,7 @@ import { Link } from "@/lib/router-compat";
 import { getBundleOriginalPrice, type Bundle } from "@/data/bundles";
 
 import { formatPKR } from "@/config/store";
+import { getPriceDisplay } from "@/lib/pricing";
 import { useCart } from "@/store/cart";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ function SceneCard({ bundle }: { bundle: Bundle }) {
     .map((s) => products.find((p) => p.slug === s))
     .filter((p): p is (typeof products)[number] => !!p);
   const original = getBundleOriginalPrice(bundle, products);
+  const bundlePricing = getPriceDisplay({ price: bundle.price, originalPrice: original });
   const isDuo = bundle.slug === "the-essentials" || bundle.name.toLowerCase().includes("duo") || included.length === 2;
   const showStaticImage = Boolean(bundle.image && !isDuo);
 
@@ -51,7 +53,7 @@ function SceneCard({ bundle }: { bundle: Bundle }) {
           </div>
         )}
         <div className="absolute left-3 top-3 z-10 flex gap-2">
-          <Badge variant="saving">Save {formatPKR(original - bundle.price)}</Badge>
+          {bundlePricing.hasDiscount && <Badge variant="saving">Save {formatPKR(original - bundle.price)}</Badge>}
           {bundle.productSlugs.length === 3 && <Badge>Best Value</Badge>}
         </div>
       </Link>
@@ -64,11 +66,13 @@ function SceneCard({ bundle }: { bundle: Bundle }) {
         </h3>
         <p className="mt-3 flex items-baseline gap-3">
           <strong className="text-xl font-medium sm:text-2xl">{formatPKR(bundle.price)}</strong>
-          <span className="text-sm text-muted-foreground line-through">{formatPKR(original)}</span>
+          {bundlePricing.hasDiscount && <span className="text-sm text-muted-foreground line-through">{formatPKR(original)}</span>}
         </p>
-        <p className="mt-1 text-xs font-medium text-accent sm:text-sm">
-          You save {formatPKR(original - bundle.price)} ({bundle.savePercent}%)
-        </p>
+        {bundlePricing.hasDiscount && (
+          <p className="mt-1 text-xs font-medium text-accent sm:text-sm">
+            You save {formatPKR(original - bundle.price)} ({bundle.savePercent}%)
+          </p>
+        )}
         <div className="mt-5 flex flex-col gap-2.5">
           <Button className="h-11 sm:h-12" onClick={() => addBundle(bundle.slug)}>
             <ShoppingBag className="mr-1.5 size-4" /> Add bundle
