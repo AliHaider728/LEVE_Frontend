@@ -91,7 +91,7 @@ export const AdminLayout: React.FC<{
 
         {/* Navigation List */}
         <nav className="flex-1 space-y-1 overflow-y-auto p-3 custom-scrollbar">
-          {navItems.filter(item => !pageModule[item.page] || modules[pageModule[item.page]]).map((item) => {
+          {navItems.filter(item => !pageModule[item.page] || modules[pageModule[item.page]] !== false).map((item) => {
             const Icon = item.icon;
             const isActive = activePage === item.page ||
                 (item.page === 'products' && (activePage === 'product-new' || activePage === 'product-edit')) ||
