@@ -1,5 +1,14 @@
-/** Public API origin only; local development uses the same-origin proxy. */
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "/api/store").trim().replace(/\/+$/, "");
+/**
+ * Storefront browser requests always go through the same-origin proxy (/api/store):
+ * this avoids cross-origin calls to the backend (CORS + QUIC idle timeouts) and keeps
+ * cookies same-origin. Only server-side code may talk to the backend origin directly.
+ * NEXT_PUBLIC_API_URL is therefore a SERVER-side hint, never the browser's fetch target.
+ */
+const DIRECT_ORIGIN = (process.env.NEXT_PUBLIC_API_URL || process.env.BACKEND_API_URL || "")
+  .split(",")[0]
+  .trim()
+  .replace(/\/+$/, "");
+export const API_URL = typeof window === "undefined" ? DIRECT_ORIGIN || "/api/store" : "/api/store";
 export class ApiError extends Error {
   constructor(message: string, public readonly status: number, public readonly code: "configuration" | "network" | "http" | "invalid-response") { super(message); this.name = "ApiError"; }
 }
